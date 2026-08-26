@@ -1,0 +1,78 @@
+services:
+  mealie:
+    image: ghcr.io/mealie-recipes/mealie:v3.24.0 # 
+    container_name: mealie
+    restart: always
+    # ports:
+    #     - "9925:9000" # 
+    deploy:
+      resources:
+        limits:
+          memory: 1000M # 
+    volumes:
+      - data:/app/data/
+    environment:
+      # Set Backend ENV Variables Here
+      ALLOW_SIGNUP: "false"
+      PUID: 1000
+      PGID: 1000
+      TZ: Europe/Berlin
+      BASE_URL: https://mealie.${DOMAIN}
+      # Database Settings
+      DB_ENGINE: postgres
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_SERVER: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: mealie
+      OPENAI_BASE_URL: https://openwebui.${DOMAIN}/api
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_ENABLE_IMAGE_SERVICES: False
+      OPENAI_ENABLE_TRANSCRIPTION_SERVICES: False
+      OPENAI_MODEL: model=gpt-oss-120b-Q4_K_M-00001-of-00002.gguf
+      LOG_LEVEL: debug
+    healthcheck:
+      test: ["CMD", "/bin/bash", "/app/healthcheck.sh"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.mealie-router.rule=Host(`mealie.${DOMAIN}`)"
+      - "traefik.http.routers.mealie-router.entrypoints=https"
+      - "traefik.http.routers.mealie-router.tls=true"
+      - "traefik.http.services.mealie-service.loadbalancer.server.port=9000"
+      - "docker-volume-backup.stop-during-backup=mealie"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - proxy
+  postgres:
+    container_name: postgres
+    image: postgres:17
+    restart: always
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_DB: mealie
+    healthcheck:
+      test: ["CMD", "pg_isready"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    labels:
+      - "docker-volume-backup.stop-during-backup=mealie"
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  data:
+  postgres:

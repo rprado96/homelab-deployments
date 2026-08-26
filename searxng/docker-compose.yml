@@ -1,0 +1,56 @@
+version: "3.7"
+
+services:
+  redis:
+    container_name: redis
+    image: docker.io/valkey/valkey:9-alpine
+    command: valkey-server --save 30 1 --loglevel warning
+    restart: unless-stopped
+    networks:
+      - proxy
+    volumes:
+      - ./valkey-data:/data
+    labels:
+      - "docker-volume-backup.stop-during-backup=searxng"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "1m"
+        max-file: "1"
+
+  searxng:
+    container_name: searxng
+    image: docker.io/searxng/searxng:2026.4.17-e8299a4c3
+    restart: unless-stopped
+    networks:
+      - proxy
+    volumes:
+      - ./searxng:/etc/searxng:rw
+      - data:/var/cache/searxng:rw
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.searxng-router.rule=Host(`searxng.${DOMAIN}`)"
+      - "traefik.http.routers.searxng-router.entrypoints=https"
+      - "traefik.http.routers.searxng-router.tls=true"
+      - "traefik.http.services.searxng-service.loadbalancer.server.port=8080"
+      - "docker-volume-backup.stop-during-backup=searxng"
+    environment:
+      - SEARXNG_BASE_URL=https://searxng.${DOMAIN}/
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/healthz | grep -q 'OK'"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "1m"
+        max-file: "1"
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  data:

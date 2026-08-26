@@ -1,0 +1,7 @@
+/consume/
+/export/
+/pgdata/
+/redisdata/
+/.env
+prod.env
+staging.env

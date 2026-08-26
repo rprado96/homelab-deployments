@@ -1,0 +1,38 @@
+services:
+  authelia:
+    image: authelia/authelia:4.39.20
+    container_name: authelia
+    volumes:
+      - ./users_database.enc.yml:/config/users_database.yml
+      - db:/config/db
+      - ./oidc_jwks_private.enc.pem:/config/secrets/oidc/jwks/rsa.2048.key:ro
+    environment:
+      - X_AUTHELIA_CONFIG_FILTERS=template
+      - TZ=Europe/Berlin
+    networks:
+      - proxy
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.authelia-router.rule=Host(`auth.${DOMAIN}`)'
+      - 'traefik.http.routers.authelia-router.entrypoints=https'
+      - 'traefik.http.routers.authelia-router.tls=true'
+      - 'traefik.http.middlewares.authelia.forwardauth.address=http://authelia:9091/api/verify?rd=https://auth.${DOMAIN}'
+      - 'traefik.http.middlewares.authelia.forwardauth.trustForwardHeader=true'
+      - 'traefik.http.middlewares.authelia.forwardauth.authResponseHeaders=Remote-User,Remote-Groups,Remote-Name,Remote-Email'
+      - 'traefik.http.middlewares.authelia-basic.forwardauth.address=http://authelia:9091/api/verify?auth=basic'
+      - 'traefik.http.middlewares.authelia-basic.forwardauth.trustForwardHeader=true'
+      - 'traefik.http.middlewares.authelia-basic.forwardauth.authResponseHeaders=Remote-User,Remote-Groups,Remote-Name,Remote-Email'
+      - 'traefik.http.services.authelia-service.loadbalancer.server.port=9091'
+      - "docker-volume-backup.stop-during-backup=authelia"
+    restart: unless-stopped
+    healthcheck:
+      disable: true
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  db:

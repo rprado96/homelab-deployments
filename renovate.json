@@ -1,0 +1,28 @@
+{
+  "extends": [
+    "config:base"  
+  ],
+  "prHourlyLimit": 8,
+  "packageRules": [
+    {
+      "updateTypes": ["minor", "patch", "pin", "digest"],
+      "automerge": true
+    },
+    {
+      "matchPackageNames": [
+        "postgres",
+        "mariadb",
+        "mysql",
+        "mongo",
+        "redis",
+        "minio"
+      ],
+      "matchUpdateTypes": ["minor", "major"],
+      "automerge": false
+    },
+    {
+      "matchUpdateTypes": ["major"],
+      "automerge": false
+    }
+  ]
+}

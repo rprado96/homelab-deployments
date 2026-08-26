@@ -1,0 +1,94 @@
+services:
+  grafana:
+    image: grafana/grafana:13.2.0
+    container_name: grafana
+    user: '1000'
+    volumes:
+      - grafana-config:/var/lib/grafana
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.grafana-router.rule=Host(`grafana.${DOMAIN}`)"
+      - "traefik.http.routers.grafana-router.entrypoints=https"
+      - "traefik.http.routers.grafana-router.tls=true"
+      - "traefik.http.services.grafana-service.loadbalancer.server.port=3000"
+      - "docker-volume-backup.stop-during-backup=obs"
+    restart: unless-stopped
+    networks:
+      - proxy
+  influxdb2:
+    image: influxdb:2
+    container_name: influxdb2
+    volumes:
+      - influxdb-data:/var/lib/influxdb2
+      - ./influxdb-config:/etc/influxdb2
+    env_file:
+      - .enc.env
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_ORG=homelab
+      - DOCKER_INFLUXDB_INIT_BUCKET=proxmox02
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.influxdb2-router.rule=Host(`influxdb2.${DOMAIN}`)"
+      - "traefik.http.routers.influxdb2-router.entrypoints=https"
+      - "traefik.http.routers.influxdb2-router.tls=true"
+      - "traefik.http.services.influxdb2-service.loadbalancer.server.port=8086"
+      - "docker-volume-backup.stop-during-backup=obs"
+    restart: unless-stopped
+    networks:
+      - proxy
+  # cadvisor:
+  #   image: ghcr.io/google/cadvisor:0.56.2
+  #   container_name: cadvisor
+  #   volumes:
+  #     - /:/rootfs:ro
+  #     - /var/run:/var/run:ro
+  #     - /sys:/sys:ro
+  #     - /var/lib/docker/:/var/lib/docker:ro
+  #     - /dev/disk/:/dev/disk:ro
+  #   privileged: true
+  #   devices:
+  #     - "/dev/kmsg:/dev/kmsg"
+  #   restart: unless-stopped
+  #   ports:
+  #     - "8081:8080"
+  #   networks:
+  #     - proxy
+  # node-exporter:
+  #   image: quay.io/prometheus/node-exporter@sha256:0f422f62c15f154af8d8572b23d623aebfb10cec73a5c654d18f911f3f9df241
+  #   container_name: node-exporter
+  #   network_mode: host
+  #   pid: host
+  #   restart: unless-stopped
+  #   volumes:
+  #     - '/:/host:ro,rslave'
+  #     - '/proc:/host/proc:ro'
+  #     - '/sys:/host/sys:ro'
+  #     - '/run/udev:/run/udev:ro'
+  #   command:
+  #     - '--path.rootfs=/host'
+  #     - '--path.procfs=/host/proc'
+  #     - '--path.sysfs=/host/sys'
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    user: '1000'
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    networks:
+      - proxy
+    ports:
+      - "8082:9090"
+    labels:
+      - "docker-volume-backup.stop-during-backup=obs"
+    restart: unless-stopped
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  grafana-config:
+  influxdb-data:
+  prometheus_data:

@@ -1,0 +1,4 @@
+services:
+  dashy:
+    volumes:
+      - ./conf.staging.enc.yml:/app/user-data/conf.yml

@@ -1,0 +1,43 @@
+services:
+  beszel:
+    image: henrygd/beszel:0.18.8@sha256:4c51486968efa0b0a702c1b0967966a2e06fb250b7418f3072d2488faea27c51
+    restart: unless-stopped
+    environment:
+      - APP_URL=https://beszel.${DOMAIN}
+    volumes:
+      - data:/beszel_data
+      - socket:/beszel_socket
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.beszel-router.rule=Host(`beszel.${DOMAIN}`)"
+      - "traefik.http.routers.beszel-router.entrypoints=https"
+      - "traefik.http.routers.beszel-router.tls=true"
+      - "traefik.http.services.beszel-service.loadbalancer.server.port=8090"
+    networks:
+      - proxy
+  beszel-agent:
+    image: henrygd/beszel-agent-intel:0.18.8@sha256:7ea7fbbc75da75db93e4db2674d0e8a4e7df8e185c86f7a0106928a2b33c87c5
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - agent_data:/var/lib/beszel-agent
+      - socket:/beszel_socket
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    cap_add:
+      - CAP_PERFMON
+    devices:
+      - /dev/dri/${GPU_CARD_NAME}:/dev/dri/${GPU_CARD_NAME}
+    environment:
+      LISTEN: /beszel_socket/beszel.sock
+      HUB_URL: https://beszel.${DOMAIN}
+      TOKEN: ${BESZEL_AGENT_TOKEN}
+      KEY: ${BESZEL_AGENT_KEY}
+
+volumes:
+  data:
+  socket:
+  agent_data:
+
+networks:
+  proxy:
+    external: true

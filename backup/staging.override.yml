@@ -1,0 +1,6 @@
+services:
+  backup:
+    environment:
+      NOTIFICATION_LEVEL: error
+volumes:
+  archive:

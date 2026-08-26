@@ -1,0 +1,22 @@
+services:
+  openwebui:
+    image: ghcr.io/open-webui/open-webui:v0.11.0
+    volumes:
+      - data:/app/backend/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.openwebui-router.rule=Host(`openwebui.${DOMAIN}`)"
+      - "traefik.http.routers.openwebui-router.entrypoints=https"
+      - "traefik.http.routers.openwebui-router.tls=true"
+      - "traefik.http.services.openwebui-service.loadbalancer.server.port=8080"
+      - "docker-volume-backup.stop-during-backup=openwebui"
+    restart: unless-stopped
+    networks:
+      - proxy
+    
+networks:
+  proxy:
+    external: true
+
+volumes:
+  data:

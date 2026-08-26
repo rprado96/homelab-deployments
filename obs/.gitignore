@@ -1,0 +1,4 @@
+/config/
+/influxdb-data/
+/prometheus_data/
+/.env

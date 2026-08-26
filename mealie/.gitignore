@@ -1,0 +1,4 @@
+/data/
+/postgres/
+prod.env
+staging.env

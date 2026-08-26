@@ -1,0 +1,9 @@
+{{ define "title_failure" -}}
+❌ Backup *FAILED* for {{ .Config.BackupStopDuringBackupLabel }}
+{{- end }}
+
+{{ define "body_failure" -}}
+⏱️ **Started:** {{ .Stats.StartTime | formatTime }}
+🚨 **Failure Error:** {{ .Error }}
+
+{{- end }}

@@ -1,0 +1,89 @@
+name: traefik_test
+reference: master
+working_dir: traefik_test
+env_files: ["prod.env",".enc.env", "../common.prod.enc.env"]
+---
+reference: master
+name: mealie
+working_dir: mealie
+env_files: ["../common.prod.enc.env", "prod.enc.env"]
+---
+reference: master
+name: stirling-pdf
+working_dir: stirling-pdf
+env_files: ["../common.prod.enc.env"]
+---
+reference: master
+name: searxng
+working_dir: searxng
+env_files: ["../common.prod.enc.env"]
+---
+reference: master
+name: perplexica
+working_dir: perplexica
+env_files: ["../common.prod.enc.env"]
+---
+reference: master
+name: paperless
+working_dir: paperless
+env_files: ["../common.prod.enc.env", "prod.enc.env"]
+compose_files: ["docker-compose.yml", "prod.override.yml"]
+---
+reference: master
+name: openwebui
+working_dir: openwebui
+env_files: ["../common.prod.enc.env"]
+---
+reference: master
+name: obs
+working_dir: obs
+env_files: ["../common.prod.enc.env"]
+---
+reference: master
+name: n8n
+working_dir: n8n
+env_files: ["../common.prod.enc.env"]
+---
+reference: master
+name: jellyfin
+working_dir: jellyfin
+env_files: ["../common.prod.enc.env", ".enc.env"]
+---
+reference: master
+name: immich-app
+working_dir: immich-app
+env_files: ["../common.prod.enc.env", "prod.enc.env", "common.env"]
+compose_files: ["docker-compose.yml", "prod.override.yml"]
+---
+reference: master
+name: gitea
+working_dir: gitea
+env_files: ["../common.prod.enc.env", "prod.enc.env"]
+---
+reference: master
+name: dockhand
+working_dir: dockhand
+env_files: ["../common.prod.enc.env"]
+---
+reference: master
+name: dashy
+working_dir: dashy
+env_files: ["../common.prod.enc.env"]
+compose_files: ["docker-compose.yml", "prod.override.yml"]
+---
+reference: master
+name: authelia
+working_dir: authelia
+env_files: ["../common.prod.enc.env"]
+compose_files: ["docker-compose.yml", "prod.override.yaml"]
+---
+reference: master
+name: backup
+working_dir: backup
+compose_files: ["docker-compose.yml", "prod.override.yml"]
+---
+reference: master
+name: beszel
+working_dir: beszel
+env_files: ["../common.prod.enc.env", "prod.enc.env"]
+compose_files: ["docker-compose.yml"]

@@ -1,0 +1,108 @@
+services:
+  backup:
+    image: offen/docker-volume-backup:v2
+    restart: always
+    volumes:
+      - ./configuration:/etc/dockervolumebackup/conf.d
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./notif_templates:/etc/dockervolumebackup/notifications.d
+
+      # ADVENTURE_LOG
+      # - ./../adventure_log/media:/backup/adventure_log/media:ro     
+      # - ./../adventure_log/postgres-data:/backup/adventure_log/postgres-data:ro
+
+      # AUTHELIA
+      - authelia_db:/backup/authelia/db:ro
+
+      # GITEA
+      - gitea_data:/backup/gitea/data:ro
+      - gitea_postgres:/backup/gitea/postgres:ro
+
+      # IMMICH
+      - immich-app_postgres:/backup/immich-app/postgres:ro
+
+      # JELLYFIN
+      - jellyfin_config:/backup/jellyfin/config:ro
+      - jellyfin_cache:/backup/jellyfin/cache:ro
+
+      # MEALIE
+      - mealie_data:/backup/mealie/data:ro
+      - mealie_postgres:/backup/mealie/postgres:ro
+
+      # N8N
+      - n8n_local-files:/backup/n8n/local-files:ro
+      - n8n_n8n_data:/backup/n8n/n8n_data:ro
+
+      # OBS
+      - obs_grafana-config:/backup/obs/grafana-config:ro
+      - obs_influxdb-data:/backup/obs/influxdb-data:ro
+      - obs_prometheus_data:/backup/obs/prometheus_data:ro
+
+      # OPENWEBUI
+      - openwebui_data:/backup/openwebui/data:ro
+
+      # PAPERLESS
+      - paperless_consume:/backup/paperless/consume:ro
+      - paperless_export:/backup/paperless/export:ro
+      - paperless_pgdata:/backup/paperless/pgdata:ro
+      - paperless_redisdata:/backup/paperless/redisdata:ro
+
+      # PERPLEXICA
+      - perplexica_data:/backup/perplexica/data:ro
+      - perplexica_uploads:/backup/perplexica/uploads:ro
+
+      # SEARXNG
+      - searxng_data:/backup/searxng/data:ro
+
+      - archive:/archive
+      - /etc/localtime:/etc/localtime:ro
+    env_file:
+      - .enc.env
+    environment:
+      # BACKUP_CRON_EXPRESSION: "15 07 * * *"
+      BACKUP_RETENTION_DAYS: '10'
+      BACKUP_STOP_SERVICE_TIMEOUT: "5m"
+
+volumes:
+  authelia_db:
+    external: true
+  gitea_data:
+    external: true
+  gitea_postgres:
+    external: true
+  immich-app_postgres:
+    external: true
+  jellyfin_config:
+    external: true
+  jellyfin_cache:
+    external: true
+  mealie_data:
+    external: true
+  mealie_postgres:
+    external: true
+  n8n_n8n_data:
+    external: true
+  n8n_local-files:
+    external: true
+  obs_grafana-config:
+    external: true
+  obs_influxdb-data:
+    external: true
+  obs_prometheus_data:
+    external: true
+  openwebui_data:
+    external: true
+  paperless_consume:
+    external: true
+  paperless_export:
+    external: true
+  paperless_pgdata:
+    external: true
+  paperless_redisdata:
+    external: true
+  perplexica_data:
+    external: true
+  perplexica_uploads:
+    external: true
+  searxng_data:
+    external: true

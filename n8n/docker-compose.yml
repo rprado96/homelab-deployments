@@ -1,0 +1,35 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.34.4
+    restart: always
+    environment:
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - N8N_HOST=n8n.${DOMAIN}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=https
+      - N8N_RUNNERS_ENABLED=true
+      - NODE_ENV=production
+      - WEBHOOK_URL=https://n8n.${DOMAIN}/
+      - GENERIC_TIMEZONE=Europe/Berlin
+      - TZ=Europe/Berlin
+      - N8N_DIAGNOSTICS_ENABLED=false
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.n8n-ngx-router.rule=Host(`n8n.${DOMAIN}`)"
+      - "traefik.http.routers.n8n-ngx-router.entrypoints=https"
+      - "traefik.http.routers.n8n-ngx-router.tls=true"
+      - "traefik.http.services.n8n-ngx-service.loadbalancer.server.port=5678"
+      - "docker-volume-backup.stop-during-backup=n8n"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - local-files:/files
+    networks:
+      - proxy
+      
+networks:
+  proxy:
+    external: true
+
+volumes:
+  n8n_data:
+  local-files:

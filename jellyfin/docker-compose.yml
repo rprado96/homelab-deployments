@@ -1,0 +1,69 @@
+version: "2"
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:10.11.11
+    container_name: jellyfin
+    user: 1000:1000
+    group_add:
+      - '990'  # This needs to be the group id of running `stat -c '%g' /dev/dri/renderD128` on the docker host
+    environment:
+      - TZ=Europe/London
+    volumes:
+      - config:/config
+      - cache:/cache
+      - Films:/Films:ro
+      - TVShows:/TVShows:ro
+      - Audiobooks:/Audiobooks:ro
+      - Music:/Music:ro
+    # ports:
+    #  - 8096:8096
+    #  - 8920:8920 #optional
+    #  - 7359:7359/udp #optional
+    #  - 1900:1900/udp #optional
+    devices:
+      - /dev/dri/renderD128:/dev/dri/renderD128
+      - /dev/dri/card1:/dev/dri/card1
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.jellyfin-router.rule=Host(`jellyfin.${DOMAIN}`)"
+      - "traefik.http.routers.jellyfin-router.entrypoints=https"
+      - "traefik.http.routers.jellyfin-router.tls=true"
+      - "traefik.http.services.jellyfin-service.loadbalancer.server.port=8096"
+      - "docker-volume-backup.stop-during-backup=jellyfin"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  config:
+  cache:
+  Films:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: "nfsvers=4,addr=${NFS_HOST},ro"
+      device: ":${NFS_PATH}/Films"
+  TVShows:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: "nfsvers=4,addr=${NFS_HOST},ro"
+      device: ":${NFS_PATH}/TVShows"  
+  Audiobooks:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: "nfsvers=4,addr=${NFS_HOST},ro"
+      device: ":${NFS_PATH}/Audiobooks"
+  Music:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: "nfsvers=4,addr=${NFS_HOST},ro"
+      device: ":${NFS_PATH}/Music"

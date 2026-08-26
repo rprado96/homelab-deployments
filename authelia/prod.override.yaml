@@ -1,0 +1,5 @@
+services:
+  authelia:
+    env_file: prod.enc.env
+    volumes:
+      - ./config.prod.yml:/config/configuration.yml:ro

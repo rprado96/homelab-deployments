@@ -1,0 +1,25 @@
+services:
+  dockhand:
+    image: fnsys/dockhand:v1.0.43
+    container_name: dockhand
+    restart: unless-stopped
+    # ports:
+    #   - 3000:3000
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - data:/app/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dockhand-router.rule=Host(`dockhand.${DOMAIN}`)"
+      - "traefik.http.routers.dockhand-router.entrypoints=https"
+      - "traefik.http.routers.dockhand-router.tls=true"
+      - "traefik.http.services.dockhand-service.loadbalancer.server.port=3000"
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  data:

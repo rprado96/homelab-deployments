@@ -1,0 +1,11 @@
+services:
+  backup:
+    environment:
+      NOTIFICATION_LEVEL: info
+volumes:
+  archive:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: "nfsvers=4,addr=nas01.home,rw"
+      device: ":/volume2/Backups/server_backups/homelab_deployments"

@@ -1,0 +1,25 @@
+services:
+  perplexica:
+    image: itzcrazykns1337/perplexica@sha256:343d2a02858cc3c15bb35bf94b3249923f4eb5de16eb80d266eddfef6d84951d
+    volumes:
+      - data:/home/perplexica/data
+      - uploads:/home/perplexica/uploads
+    environment:
+      - SEARXNG_API_URL=https://searxng.${DOMAIN}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.perplexica-router.rule=Host(`perplexica.${DOMAIN}`)"
+      - "traefik.http.routers.perplexica-router.entrypoints=https"
+      - "traefik.http.routers.perplexica-router.tls=true"
+      - "traefik.http.services.perplexica-service.loadbalancer.server.port=3000"
+      - "docker-volume-backup.stop-during-backup=perplexica"
+    restart: unless-stopped
+    networks:
+      - proxy
+networks:
+  proxy:
+    external: true
+
+volumes:
+  data:
+  uploads:

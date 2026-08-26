@@ -1,0 +1,35 @@
+version: '3.3'
+services:
+  stirling-pdf:
+    image: docker.stirlingpdf.com/stirlingtools/stirling-pdf:latest
+    # ports:
+    #   - '8080:8080'
+    volumes:
+      - ./StirlingPDF/trainingData:/usr/share/tessdata # Required for extra OCR languages
+      - ./StirlingPDF/extraConfigs:/configs
+      - ./StirlingPDF/customFiles:/customFiles/
+      - ./StirlingPDF/logs:/logs/
+      - ./StirlingPDF/pipeline:/pipeline/
+    environment:
+      - DOCKER_ENABLE_SECURITY=false
+      - LANGS=en_GB
+      - SYSTEM_ENABLEANALYTICS=false
+      - SECURITY_ENABLELOGIN=false
+    # healthcheck:
+    #   test: ["CMD-SHELL", "curl -f http://localhost:8080$${SYSTEM_ROOTURIPATH:-''}/api/v1/info/status | grep -q 'UP' && curl -fL http://localhost:8080/ | grep -q 'Please sign in'"]
+    #   interval: 5s
+    #   timeout: 10s
+    #   retries: 16
+    restart: unless-stopped
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.stirling-pdf-router.rule=Host(`stirling-pdf.${DOMAIN}`)"
+      - "traefik.http.routers.stirling-pdf-router.entrypoints=https"
+      - "traefik.http.routers.stirling-pdf-router.tls=true"
+      - "traefik.http.services.stirling-pdf-service.loadbalancer.server.port=8080"
+
+networks:
+  proxy:
+    external: true

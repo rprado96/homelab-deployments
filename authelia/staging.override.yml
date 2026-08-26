@@ -1,0 +1,5 @@
+services:
+  authelia:
+    env_file: staging.enc.env
+    volumes:
+      - ./config.staging.yml:/config/configuration.yml:ro

@@ -1,0 +1,5 @@
+/data/
+/gitea/
+/postgres/
+prod.env
+staging.env
